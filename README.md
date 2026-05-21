@@ -24,15 +24,3 @@ Then paste it in-game:
 ```text
 /dbo apikey YOUR_KEY_HERE
 ```
-
-## Build
-
-```bash
-./gradlew build
-```
-
-The jar will be in:
-
-```text
-build/libs/
-```
