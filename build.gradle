@@ -1,0 +1,61 @@
+plugins {
+    id 'fabric-loom' version '1.16.2'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+loom {
+    mods {
+        donutbalanceoverlay {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.register("installMod", Copy) {
+    dependsOn tasks.remapJar
+
+    def appData = System.getenv("APPDATA")
+    if (appData == null || appData.isBlank()) {
+        throw new GradleException("APPDATA is not set; cannot locate .minecraft/mods")
+    }
+
+    from(tasks.remapJar.archiveFile)
+    into("${appData}/.minecraft/mods")
+    rename { "${project.archives_base_name}-${project.version}.temp.jar" }
+}
+
+tasks.named("build") {
+    finalizedBy tasks.named("installMod")
+}
